@@ -134,7 +134,15 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
         with patch.object(
             admin_achievement_routes,
             "add_master_achievement",
-        ) as add_master_achievement:
+        ) as add_master_achievement, patch.object(
+            admin_achievement_routes,
+            "get_admin_achievements_data",
+            return_value={
+                "success": True,
+                "achievements": [],
+                "mastercategories": [],
+            },
+        ) as get_admin_achievements_data:
             response = self.client.post(
                 "/api/admin/achievements/add",
                 json={
@@ -146,13 +154,18 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), {
+            "success": True,
+            "achievements": [],
+            "mastercategories": [],
+        })
         add_master_achievement.assert_called_once_with(
             "2",
             "10",
             "Study Beginner",
             "Scholar",
         )
+        get_admin_achievements_data.assert_called_once_with()
 
     def test_edit_achievement_calls_query(self):
         self.login()
@@ -160,7 +173,15 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
         with patch.object(
             admin_achievement_routes,
             "edit_master_achievement",
-        ) as edit_master_achievement:
+        ) as edit_master_achievement, patch.object(
+            admin_achievement_routes,
+            "get_admin_achievements_data",
+            return_value={
+                "success": True,
+                "achievements": [],
+                "mastercategories": [],
+            },
+        ) as get_admin_achievements_data:
             response = self.client.post(
                 "/api/admin/achievements/edit",
                 json={
@@ -174,7 +195,11 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), {
+            "success": True,
+            "achievements": [],
+            "mastercategories": [],
+        })
         edit_master_achievement.assert_called_once_with(
             "5",
             "2",
@@ -183,6 +208,7 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
             "Sage",
             False,
         )
+        get_admin_achievements_data.assert_called_once_with()
 
     def test_delete_achievement_returns_query_result(self):
         self.login()
@@ -195,7 +221,15 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
                 "achievement_id": "5",
                 "deleted_user_achievements": 2,
             },
-        ) as delete_master_achievement:
+        ) as delete_master_achievement, patch.object(
+            admin_achievement_routes,
+            "get_admin_achievements_data",
+            return_value={
+                "success": True,
+                "achievements": [],
+                "mastercategories": [],
+            },
+        ) as get_admin_achievements_data:
             response = self.client.post(
                 "/api/admin/achievements/delete",
                 json={
@@ -209,8 +243,11 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
             "deleted": True,
             "achievement_id": "5",
             "deleted_user_achievements": 2,
+            "achievements": [],
+            "mastercategories": [],
         })
         delete_master_achievement.assert_called_once_with("5")
+        get_admin_achievements_data.assert_called_once_with()
 
     def test_import_achievement_returns_success_result(self):
         self.login()
@@ -224,7 +261,15 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
                 "imported_count": 1,
                 "errors": [],
             },
-        ) as import_achievement_csv:
+        ) as import_achievement_csv, patch.object(
+            admin_achievement_routes,
+            "get_admin_achievements_data",
+            return_value={
+                "success": True,
+                "achievements": [],
+                "mastercategories": [],
+            },
+        ) as get_admin_achievements_data:
             response = self.client.post(
                 "/api/admin/achievements/import",
                 data={
@@ -245,11 +290,14 @@ class AdminAchievementRouteTestCase(unittest.TestCase):
             "message": "imported",
             "imported_count": 1,
             "errors": [],
+            "achievements": [],
+            "mastercategories": [],
         })
 
         import_achievement_csv.assert_called_once()
         csv_file = import_achievement_csv.call_args.args[0]
         self.assertEqual(csv_file.filename, "achievements.csv")
+        get_admin_achievements_data.assert_called_once_with()
 
     def test_import_achievement_returns_bad_request_when_result_is_failure(self):
         self.login()

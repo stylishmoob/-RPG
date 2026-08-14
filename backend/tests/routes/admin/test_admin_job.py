@@ -153,8 +153,18 @@ class AdminJobRouteTestCase(unittest.TestCase):
                 "requiredValue": "10",
             },
         ]
+        latest_jobs = {
+            "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_job_routes, "add_admin_job") as add_admin_job:
+        with patch.object(admin_job_routes, "add_admin_job") as add_admin_job, patch.object(
+            admin_job_routes,
+            "get_admin_jobs_data",
+            return_value=latest_jobs,
+        ) as get_admin_jobs_data:
             response = self.client.post(
                 "/api/admin/jobs/add",
                 json={
@@ -164,8 +174,9 @@ class AdminJobRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_jobs)
         add_admin_job.assert_called_once_with("Warrior", requirements)
+        get_admin_jobs_data.assert_called_once_with()
 
     def test_edit_job_calls_query(self):
         self.login()
@@ -176,8 +187,18 @@ class AdminJobRouteTestCase(unittest.TestCase):
                 "requiredValue": "12",
             },
         ]
+        latest_jobs = {
+            "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_job_routes, "edit_admin_job") as edit_admin_job:
+        with patch.object(admin_job_routes, "edit_admin_job") as edit_admin_job, patch.object(
+            admin_job_routes,
+            "get_admin_jobs_data",
+            return_value=latest_jobs,
+        ) as get_admin_jobs_data:
             response = self.client.post(
                 "/api/admin/jobs/edit",
                 json={
@@ -190,7 +211,7 @@ class AdminJobRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_jobs)
         edit_admin_job.assert_called_once_with(
             "3",
             "Warrior",
@@ -198,6 +219,7 @@ class AdminJobRouteTestCase(unittest.TestCase):
             False,
             requirements,
         )
+        get_admin_jobs_data.assert_called_once_with()
 
     def test_delete_job_requires_job_id(self):
         self.login()
@@ -210,6 +232,12 @@ class AdminJobRouteTestCase(unittest.TestCase):
 
     def test_delete_job_returns_query_result(self):
         self.login()
+        latest_jobs = {
+            "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_job_routes,
@@ -220,7 +248,11 @@ class AdminJobRouteTestCase(unittest.TestCase):
                 "deleted_job_requirements": 2,
                 "deleted_user_jobs": 1,
             },
-        ) as delete_admin_job:
+        ) as delete_admin_job, patch.object(
+            admin_job_routes,
+            "get_admin_jobs_data",
+            return_value=latest_jobs,
+        ) as get_admin_jobs_data:
             response = self.client.post(
                 "/api/admin/jobs/delete",
                 json={
@@ -231,12 +263,16 @@ class AdminJobRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
             "deleted": True,
             "job_id": "3",
             "deleted_job_requirements": 2,
             "deleted_user_jobs": 1,
         })
         delete_admin_job.assert_called_once_with("3")
+        get_admin_jobs_data.assert_called_once_with()
 
     def test_delete_job_returns_bad_request_for_value_error(self):
         self.login()
@@ -270,6 +306,12 @@ class AdminJobRouteTestCase(unittest.TestCase):
 
     def test_delete_job_requirement_returns_query_result(self):
         self.login()
+        latest_jobs = {
+            "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_job_routes,
@@ -278,7 +320,11 @@ class AdminJobRouteTestCase(unittest.TestCase):
                 "deleted": True,
                 "requirement_id": "5",
             },
-        ) as delete_job_requirement:
+        ) as delete_job_requirement, patch.object(
+            admin_job_routes,
+            "get_admin_jobs_data",
+            return_value=latest_jobs,
+        ) as get_admin_jobs_data:
             response = self.client.post(
                 "/api/admin/jobs/requirements/delete",
                 json={
@@ -289,13 +335,23 @@ class AdminJobRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
             "deleted": True,
             "requirement_id": "5",
         })
         delete_job_requirement.assert_called_once_with("5")
+        get_admin_jobs_data.assert_called_once_with()
 
     def test_import_jobs_returns_success_result(self):
         self.login()
+        latest_jobs = {
+            "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_job_routes,
@@ -306,7 +362,11 @@ class AdminJobRouteTestCase(unittest.TestCase):
                 "imported_count": 1,
                 "errors": [],
             },
-        ) as import_jobs_csv:
+        ) as import_jobs_csv, patch.object(
+            admin_job_routes,
+            "get_admin_jobs_data",
+            return_value=latest_jobs,
+        ) as get_admin_jobs_data:
             response = self.client.post(
                 "/api/admin/jobs/import",
                 data={
@@ -321,12 +381,16 @@ class AdminJobRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "masterJobs": [],
+            "jobRequirements": [],
+            "masterStatuses": [],
             "message": "imported",
             "imported_count": 1,
             "errors": [],
         })
 
         import_jobs_csv.assert_called_once()
+        get_admin_jobs_data.assert_called_once_with()
         csv_file = import_jobs_csv.call_args.args[0]
         self.assertEqual(csv_file.filename, "jobs.csv")
 

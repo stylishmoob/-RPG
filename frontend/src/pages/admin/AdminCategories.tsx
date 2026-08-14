@@ -20,18 +20,8 @@ function AdminCategories(){
     const [deleteId,setDeleteId] = useState<string>("");
 
     const [csvFile,setCsvFile] = useState<File | null>(null);
-
     useEffect(() => {
-            fetchMasterCategoriesData();
-        },[navigate]);
-
-    if (!MasterCategoriesData){
-        return <div>Loading...</div>;
-    }
-
-    const MasterCategories = MasterCategoriesData.MasterCategories
-
-    async function fetchMasterCategoriesData(){
+        async function fetchMasterCategoriesData(){
             try{
                 const response = await fetch("/api/admin/categories");
                 if(response.status === 401){
@@ -48,6 +38,14 @@ function AdminCategories(){
             }
         }
 
+        fetchMasterCategoriesData();
+    },[navigate]);
+    if (!MasterCategoriesData){
+        return <div>Loading...</div>;
+    }
+
+    const MasterCategories = MasterCategoriesData.MasterCategories
+
     async function addHandleSubmit(e: React.FormEvent<HTMLElement>){
         e.preventDefault();
 
@@ -56,9 +54,9 @@ function AdminCategories(){
         ) return;
 
         try{
-            await handleAdd(addCategoryName);
+            const data = await handleAdd(addCategoryName);
+            setMasterCategoriesData(data);
             setAddCategoryName("");
-            await fetchMasterCategoriesData();
         }catch(error){
             console.error(error);
         }
@@ -88,8 +86,8 @@ function AdminCategories(){
         ) return;
        
         try{
-            await handleEdit(editingId,editCategoryName,editCategoryIsActive);
-            await fetchMasterCategoriesData();
+            const data = await handleEdit(editingId,editCategoryName,editCategoryIsActive);
+            setMasterCategoriesData(data);
 
             setEditingId("");
             setEditCategoryName("");
@@ -129,8 +127,8 @@ function AdminCategories(){
         setDeleteId(categoryId);
 
         try{
-            await handleDelete(categoryId);
-            await fetchMasterCategoriesData();
+            const data = await handleDelete(categoryId);
+            setMasterCategoriesData(data);
 
             if(editingId === categoryId){
                 setEditingId("");
@@ -190,7 +188,7 @@ function AdminCategories(){
             if (!response.ok) {
                 throw new Error(data.message);
             }
-            await fetchMasterCategoriesData();
+            setMasterCategoriesData(data);
             setCsvFile(null);
         }catch(error){
             console.error(error);

@@ -123,8 +123,18 @@ class AdminRuleRouteTestCase(unittest.TestCase):
 
     def test_add_status_rule_calls_query(self):
         self.login()
+        latest_rules = {
+            "success": True,
+            "statusRules": [],
+            "masterCategories": [],
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_rule_routes, "add_status_rules") as add_status_rules:
+        with patch.object(admin_rule_routes, "add_status_rules") as add_status_rules, patch.object(
+            admin_rule_routes,
+            "get_admin_status_rules_data",
+            return_value=latest_rules,
+        ) as get_admin_status_rules_data:
             response = self.client.post(
                 "/api/admin/status_rules/add",
                 json={
@@ -135,13 +145,24 @@ class AdminRuleRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_rules)
         add_status_rules.assert_called_once_with("2", "3", "1.5")
+        get_admin_status_rules_data.assert_called_once_with()
 
     def test_edit_status_rule_calls_query(self):
         self.login()
+        latest_rules = {
+            "success": True,
+            "statusRules": [],
+            "masterCategories": [],
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_rule_routes, "edit_status_rules") as edit_status_rules:
+        with patch.object(admin_rule_routes, "edit_status_rules") as edit_status_rules, patch.object(
+            admin_rule_routes,
+            "get_admin_status_rules_data",
+            return_value=latest_rules,
+        ) as get_admin_status_rules_data:
             response = self.client.post(
                 "/api/admin/status_rules/edit",
                 json={
@@ -154,13 +175,24 @@ class AdminRuleRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_rules)
         edit_status_rules.assert_called_once_with("1", "2", "3", "2", False)
+        get_admin_status_rules_data.assert_called_once_with()
 
     def test_delete_status_rule_calls_query(self):
         self.login()
+        latest_rules = {
+            "success": True,
+            "statusRules": [],
+            "masterCategories": [],
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_rule_routes, "delete_status_rule") as delete_status_rule:
+        with patch.object(admin_rule_routes, "delete_status_rule") as delete_status_rule, patch.object(
+            admin_rule_routes,
+            "get_admin_status_rules_data",
+            return_value=latest_rules,
+        ) as get_admin_status_rules_data:
             response = self.client.post(
                 "/api/admin/status_rules/delete",
                 json={
@@ -169,11 +201,18 @@ class AdminRuleRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_rules)
         delete_status_rule.assert_called_once_with("1")
+        get_admin_status_rules_data.assert_called_once_with()
 
     def test_import_status_rules_returns_success_result(self):
         self.login()
+        latest_rules = {
+            "success": True,
+            "statusRules": [],
+            "masterCategories": [],
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_rule_routes,
@@ -184,7 +223,11 @@ class AdminRuleRouteTestCase(unittest.TestCase):
                 "imported_count": 1,
                 "errors": [],
             },
-        ) as import_status_rules_csv:
+        ) as import_status_rules_csv, patch.object(
+            admin_rule_routes,
+            "get_admin_status_rules_data",
+            return_value=latest_rules,
+        ) as get_admin_status_rules_data:
             response = self.client.post(
                 "/api/admin/status_rules/import",
                 data={
@@ -199,12 +242,16 @@ class AdminRuleRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "statusRules": [],
+            "masterCategories": [],
+            "masterStatuses": [],
             "message": "imported",
             "imported_count": 1,
             "errors": [],
         })
 
         import_status_rules_csv.assert_called_once()
+        get_admin_status_rules_data.assert_called_once_with()
         csv_file = import_status_rules_csv.call_args.args[0]
         self.assertEqual(csv_file.filename, "status_rules.csv")
 

@@ -20,9 +20,12 @@ admin_category_bp=Blueprint(
 @admin_category_bp.get("")
 @admin_required
 def api_admin_categories():
+    return jsonify(get_admin_categories_data())
+
+def get_admin_categories_data():
     master_categories=get_master_categories()
     
-    return jsonify({
+    return {
         "success": True,
         "MasterCategories":[{
             "id":row["id"],
@@ -31,7 +34,7 @@ def api_admin_categories():
         }
         for row in master_categories
         ],
-    })
+    }
 
 @admin_category_bp.post("/add")
 @admin_required
@@ -41,9 +44,7 @@ def api_admin_add_categories():
 
     add_master_category(category_name)
 
-    return jsonify({
-        "success":True,
-    })
+    return jsonify(get_admin_categories_data())
 
 @admin_category_bp.post("/edit")
 @admin_required
@@ -56,9 +57,7 @@ def api_admin_edit_categories():
 
     edit_master_category(category_id,category_name,is_active)
 
-    return jsonify({
-        "success":True,
-    })
+    return jsonify(get_admin_categories_data())
 
 @admin_category_bp.post("/delete")
 @admin_required
@@ -68,7 +67,7 @@ def api_admin_delete_categories():
     result=delete_master_category(category_id)
 
     return jsonify({
-        "success":True,
+        **get_admin_categories_data(),
         **result,
     })
 
@@ -81,6 +80,12 @@ def api_admin_import_categories():
         result=import_category_csv(csv_file)
         
         status_code=200 if result["success"] else 400
+
+        if result["success"]:
+            return jsonify({
+                **get_admin_categories_data(),
+                **result,
+            }), status_code
 
         return jsonify(result), status_code 
 

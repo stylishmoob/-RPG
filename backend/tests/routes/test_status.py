@@ -181,7 +181,35 @@ class StatusRouteTestCase(unittest.TestCase):
                 "updated": True,
                 "current_job_id": "3",
             },
-        ) as update_current_job:
+        ) as update_current_job, patch.object(
+            status_routes,
+            "get_status_data",
+            return_value={
+                "success": True,
+                "user": {
+                    "id": 42,
+                    "name": "hero",
+                    "current_job_id": "3",
+                    "current_job_name": "mage",
+                    "job": "mage",
+                    "level": 4,
+                },
+                "exp": {
+                    "current": 25,
+                    "next": 100,
+                    "percent": 25.0,
+                },
+                "job": [
+                    {
+                        "id": "3",
+                        "name": "mage",
+                    },
+                ],
+                "status": [],
+                "achievements": [],
+                "is_admin": False,
+            },
+        ) as get_status_data:
             response = self.client.post(
                 "/api/status/current_job",
                 json={
@@ -192,10 +220,31 @@ class StatusRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
-            "updated": True,
-            "current_job_id": "3",
+            "user": {
+                "id": 42,
+                "name": "hero",
+                "current_job_id": "3",
+                "current_job_name": "mage",
+                "job": "mage",
+                "level": 4,
+            },
+            "exp": {
+                "current": 25,
+                "next": 100,
+                "percent": 25.0,
+            },
+            "job": [
+                {
+                    "id": "3",
+                    "name": "mage",
+                },
+            ],
+            "status": [],
+            "achievements": [],
+            "is_admin": False,
         })
         update_current_job.assert_called_once_with(42, "3")
+        get_status_data.assert_called_once_with(42)
 
     def test_update_current_job_returns_bad_request_when_job_is_not_owned(self):
         self.login(user_id=42)

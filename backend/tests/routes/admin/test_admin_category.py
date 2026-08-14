@@ -84,7 +84,16 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
     def test_add_category_calls_query(self):
         self.login()
 
-        with patch.object(admin_category_routes, "add_master_category") as add_master_category:
+        latest_categories = {
+            "success": True,
+            "MasterCategories": [],
+        }
+
+        with patch.object(admin_category_routes, "add_master_category") as add_master_category, patch.object(
+            admin_category_routes,
+            "get_admin_categories_data",
+            return_value=latest_categories,
+        ) as get_admin_categories_data:
             response = self.client.post(
                 "/api/admin/categories/add",
                 json={
@@ -93,13 +102,23 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_categories)
         add_master_category.assert_called_once_with("Study")
+        get_admin_categories_data.assert_called_once_with()
 
     def test_edit_category_calls_query(self):
         self.login()
 
-        with patch.object(admin_category_routes, "edit_master_category") as edit_master_category:
+        latest_categories = {
+            "success": True,
+            "MasterCategories": [],
+        }
+
+        with patch.object(admin_category_routes, "edit_master_category") as edit_master_category, patch.object(
+            admin_category_routes,
+            "get_admin_categories_data",
+            return_value=latest_categories,
+        ) as get_admin_categories_data:
             response = self.client.post(
                 "/api/admin/categories/edit",
                 json={
@@ -110,11 +129,17 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_categories)
         edit_master_category.assert_called_once_with("3", "Reading", False)
+        get_admin_categories_data.assert_called_once_with()
 
     def test_delete_category_returns_query_result(self):
         self.login()
+
+        latest_categories = {
+            "success": True,
+            "MasterCategories": [],
+        }
 
         with patch.object(
             admin_category_routes,
@@ -128,7 +153,11 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
                 "deleted_status_rules": 1,
                 "deleted_user_categories": 1,
             },
-        ) as delete_master_category:
+        ) as delete_master_category, patch.object(
+            admin_category_routes,
+            "get_admin_categories_data",
+            return_value=latest_categories,
+        ) as get_admin_categories_data:
             response = self.client.post(
                 "/api/admin/categories/delete",
                 json={
@@ -139,6 +168,7 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "MasterCategories": [],
             "deleted": True,
             "category_id": "3",
             "deleted_time_logs": 2,
@@ -148,9 +178,15 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
             "deleted_user_categories": 1,
         })
         delete_master_category.assert_called_once_with("3")
+        get_admin_categories_data.assert_called_once_with()
 
     def test_import_category_returns_success_result(self):
         self.login()
+
+        latest_categories = {
+            "success": True,
+            "MasterCategories": [],
+        }
 
         with patch.object(
             admin_category_routes,
@@ -161,7 +197,11 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
                 "imported_count": 1,
                 "errors": [],
             },
-        ) as import_category_csv:
+        ) as import_category_csv, patch.object(
+            admin_category_routes,
+            "get_admin_categories_data",
+            return_value=latest_categories,
+        ) as get_admin_categories_data:
             response = self.client.post(
                 "/api/admin/categories/import",
                 data={
@@ -176,12 +216,14 @@ class AdminCategoryRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "MasterCategories": [],
             "message": "imported",
             "imported_count": 1,
             "errors": [],
         })
 
         import_category_csv.assert_called_once()
+        get_admin_categories_data.assert_called_once_with()
         csv_file = import_category_csv.call_args.args[0]
         self.assertEqual(csv_file.filename, "categories.csv")
 

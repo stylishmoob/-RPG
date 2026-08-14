@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link,useNavigate } from "react-router-dom";
 
-import type { CategoryDataType} from "../types/api";
+import type { CategoryDataType, CategoryType } from "../types/api";
 
 import styles from "../styles/category.module.css";
 
 function Category() {
     const [categoryData,setCategoryData] = useState<CategoryDataType | null>(null);
 
-    const [selectedCategoryId,setSelectedCategoryId] = useState<string>("");
+    const [selectedCategoryId,setSelectedCategoryId] = useState<string | "">("");
 
     const navigate = useNavigate();
 
@@ -16,57 +16,71 @@ function Category() {
 
     const master_categories=categoryData?.master_categories ?? [];
 
+    const selectedExists = master_categories.some(
+        (masterCategory) =>
+            masterCategory.id === selectedCategoryId
+    );
+
+    const effectiveSelectedCategoryId =
+        master_categories.length === 0
+            ? ""
+            : selectedExists
+                ? selectedCategoryId
+                : master_categories[0].id;
+
     useEffect(() => {
+        async function fetchCategoryData(){
+            try{
+                const response  = await fetch("/api/category");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                    throw new Error("データの取得に失敗しました");
+                }
+                const data = await response.json();
+                setCategoryData(data);
+            }catch(error){
+                console.error(error);
+            }
+        }
+
         fetchCategoryData();
     },[navigate]);
-
-    useEffect(() => {
-        if(master_categories.length === 0) {
-            setSelectedCategoryId("");
-            return;
-        }
-
-        const selectedExists = master_categories.some(
-            (masterCategory) =>
-                String(masterCategory.id) === selectedCategoryId
-        );
-
-        if(!selectedExists){
-            setSelectedCategoryId(String(master_categories[0].id));
-        }
-    },[master_categories,selectedCategoryId]);
-
-    async function fetchCategoryData(){
-        try{
-            const response  = await fetch("/api/category");
-            if(response.status === 401){
-                navigate("/login");
-                return;
-            }
-            if(!response.ok){
-                throw new Error("データの取得に失敗しました");
-            }
-            const data = await response.json();
-            setCategoryData(data);
-            
-        }catch(error){
-            console.error(error);
-        }
-    }
-
-    
 
     async function deleteCategory(category_id: string){
         try{
             const response = await fetch(`/api/category/${category_id}`,{
                 method:"DELETE",
                 })
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
             
                 if(!response.ok){
                     console.error("データの送信に失敗しました");
                     return;
-                }      
-                await fetchCategoryData();
+                }
+
+                const data: {
+                    deleted_category_id: string;
+                } = await response.json();
+
+                setCategoryData((currentData) => {
+                    if(!currentData){
+                        return currentData;
+                    }
+
+                    return {
+                        ...currentData,
+                        user_categories: currentData.user_categories.filter(
+                            (category) =>
+                                category.id !== data.deleted_category_id
+                        ),
+                    };
+                });
         }catch(error){
             console.error("通信エラー",error);
         }       
@@ -83,11 +97,45 @@ function Category() {
                     master_category_id: master_category_id,
                 })
             })
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+
                 if(!response.ok){
                     console.error("データの送信に失敗しました");
                     return;
                 }
-                await fetchCategoryData();
+
+                const data: {
+                    success: boolean;
+                    user_category: CategoryType;
+                } = await response.json();
+
+                const userCategory = data.user_category;
+
+                setCategoryData((currentData) => {
+                    if(!currentData){
+                        return currentData;
+                    }
+
+                    const alreadyExists = currentData.user_categories.some(
+                        (category) =>
+                            category.id === userCategory.id
+                    );
+
+                    if(alreadyExists){
+                        return currentData;
+                    }
+
+                    return {
+                        ...currentData,
+                        user_categories:[
+                            ...currentData.user_categories,
+                            userCategory,
+                        ],
+                    };
+                });
             }catch(error){
                 console.error(error);
             }
@@ -137,15 +185,15 @@ function Category() {
                                 <select
                                     aria-label="追加するカテゴリー"
                                     className={styles.addSelect}
-                                    value={selectedCategoryId}
+                                    value={effectiveSelectedCategoryId}
                                     onChange={(e) =>
-                                        setSelectedCategoryId(e.target.value)
+                                        setSelectedCategoryId((e.target.value))
                                     }
                                 >
                                     {master_categories.map((masterCategory) => (
                                         <option
                                             key={masterCategory.id}
-                                            value={String(masterCategory.id)}
+                                            value={masterCategory.id}
                                         >
                                             {masterCategory.name}
                                         </option>
@@ -155,10 +203,14 @@ function Category() {
                                 <button
                                     aria-label="カテゴリー追加"
                                     className={styles.addButton}
-                                    disabled={selectedCategoryId === ""}
-                                    onClick={() =>
-                                        addCategory(selectedCategoryId)
-                                    }
+                                    disabled={effectiveSelectedCategoryId === ""}
+                                    onClick={() => {
+                                        if(effectiveSelectedCategoryId === ""){
+                                            return;
+                                        }
+
+                                        addCategory(effectiveSelectedCategoryId);
+                                    }}
                                 >
                                     追加
                                 </button>

@@ -57,6 +57,48 @@ class SaveActionRouteTestCase(unittest.TestCase):
             patch.object(action_service, "status_cir", status_cir),
             patch.object(action_service, "check_category_achievement", check_category_achievement),
             patch.object(action_service, "check_user_job", check_user_job),
+            patch.object(action_service, "get_user_categories", return_value=[
+                {
+                    "category_id": "7",
+                    "category_name": "reading",
+                },
+            ]) as get_user_categories,
+            patch.object(action_service, "get_today_logs", return_value=[
+                {
+                    "category_id": "7",
+                    "category_name": "reading",
+                    "start_time": "09:00:00",
+                    "end_time": "10:00:00",
+                    "duration_seconds": 3600,
+                },
+            ]) as get_today_logs,
+            patch.object(action_service, "get_user_statuses", return_value=[
+                {
+                    "status_id": "1",
+                    "status_name": "HP",
+                    "status_value": 100,
+                    "status_type": "front",
+                },
+            ]) as get_user_statuses,
+            patch.object(action_service, "get_user_achievements", return_value=[
+                {
+                    "achievement_name": "reading achievement",
+                    "title_name": "reader",
+                },
+            ]) as get_user_achievements,
+            patch.object(action_service, "get_user_jobs", return_value=[
+                {
+                    "job_id": "2",
+                    "job_name": "wanderer",
+                },
+            ]) as get_user_jobs,
+            patch.object(action_service, "get_user_by_id", return_value={
+                "id": 42,
+                "user_name": "hero",
+                "current_job_id": "2",
+                "current_job_name": "wanderer",
+                "user_level": 2.25,
+            }) as get_user_by_id,
         ):
             response = self.client.post(
                 "/api/save_action",
@@ -69,7 +111,57 @@ class SaveActionRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), {
+            "success": True,
+            "user": {
+                "id": 42,
+                "name": "hero",
+                "current_job_id": "2",
+                "current_job_name": "wanderer",
+                "level": 2,
+            },
+            "exp": {
+                "current": 25,
+                "next": 100,
+                "percent": 25.0,
+            },
+            "job": [
+                {
+                    "id": "2",
+                    "name": "wanderer",
+                },
+            ],
+            "user_statuses": [
+                {
+                    "id": "1",
+                    "name": "HP",
+                    "value": 100,
+                    "type": "front",
+                },
+            ],
+            "user_achievements": [
+                {
+                    "achievement_name": "reading achievement",
+                    "title_name": "reader",
+                },
+            ],
+            "user_categories": [
+                {
+                    "id": "7",
+                    "name": "reading",
+                },
+            ],
+            "today_logs": [
+                {
+                    "category_id": "7",
+                    "category_name": "reading",
+                    "start_time": "09:00:00",
+                    "end_time": "10:00:00",
+                    "duration_seconds": 3600,
+                },
+            ],
+            "is_admin": False,
+        })
 
         save_time_logs.assert_called_once_with(
             42,
@@ -96,6 +188,15 @@ class SaveActionRouteTestCase(unittest.TestCase):
             ("check_category_achievement", (42,)),
             ("check_user_job", (42,)),
         ])
+        for query_mock in (
+            get_user_categories,
+            get_today_logs,
+            get_user_statuses,
+            get_user_achievements,
+            get_user_jobs,
+            get_user_by_id,
+        ):
+            query_mock.assert_called_once_with(42)
 
 
 if __name__ == "__main__":

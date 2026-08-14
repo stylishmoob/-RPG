@@ -16,6 +16,23 @@ function AdminUsers(){
     const navigate = useNavigate();
 
     useEffect(() => {
+        async function fetchAdminUsersData(){
+            try{
+                const response = await fetch("/api/admin/users");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                throw new Error("データの取得に失敗しました");
+                }
+                const data: AdminUsersDataType = await response.json();
+                setAdminUsersData(data);
+            }catch(error){
+                console.error(error);
+            }
+        }
+
         fetchAdminUsersData();
     },[navigate]);
 
@@ -24,23 +41,6 @@ function AdminUsers(){
     }
 
     const adminUsers = adminUsersData.users;
-
-    async function fetchAdminUsersData(){
-        try{
-            const response = await fetch("/api/admin/users");
-            if(response.status === 401){
-                navigate("/login");
-                return;
-            }
-            if(!response.ok){
-                throw new Error("データの取得に失敗しました");
-            }
-            const data: AdminUsersDataType = await response.json();
-            setAdminUsersData(data);
-        }catch(error){
-            console.error(error);
-        }
-    }
 
     async function handleIsActiveChange(userId:string,nextIsActive:boolean){
         setEditingUserId(userId);
@@ -57,32 +57,20 @@ function AdminUsers(){
                 }),
             });
 
+            const data = await response.json();
+
+            if(response.status === 401){
+                navigate("/login");
+                return;
+            }
+
             if(!response.ok){
                 throw new Error("保存に失敗しました");
             }
 
-            setAdminUsersData((currentData) => {
-                if(!currentData){
-                    return currentData;
-                }
-
-                return {
-                    ...currentData,
-                    users:currentData.users.map((user) => {
-                        if(user.id !== userId){
-                            return user;
-                        }
-
-                        return {
-                            ...user,
-                            isActive:nextIsActive,
-                        };
-                    }),
-                };
-            });
+            setAdminUsersData(data);
         }catch(error){
             console.error(error);
-            await fetchAdminUsersData();
         }finally{
             setEditingUserId(null);
         }
@@ -121,7 +109,7 @@ function AdminUsers(){
                 throw new Error(data.message ?? "初期化に失敗しました");
             }
 
-            await fetchAdminUsersData();
+            setAdminUsersData(data);
         }catch(error){
             console.error(error);
         }finally{
@@ -162,7 +150,7 @@ function AdminUsers(){
                 throw new Error(data.message ?? "削除に失敗しました");
             }
 
-            await fetchAdminUsersData();
+            setAdminUsersData(data);
         }catch(error){
             console.error(error);
         }finally{

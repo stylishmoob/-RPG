@@ -30,8 +30,25 @@ function AdminRules(){
     const [csvFile,setCsvFile] = useState<File | null>(null);
 
     useEffect(() => {
-                fetchStatusRulesData();
-            },[navigate]);
+        async function fetchStatusRulesData(){
+            try{
+                const response = await fetch("/api/admin/status_rules");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                throw new Error("データの取得に失敗しました");
+                }
+                const data: StatusRulesDataType = await response.json();
+                setStatusRulesData(data);
+            } catch (error){
+                console.error(error);
+            }
+        }
+
+        fetchStatusRulesData();
+    },[navigate]);
 
     if (!StatusRulesData){
         return <div>Loading...</div>;
@@ -43,23 +60,6 @@ function AdminRules(){
 
     const masterStatuses = StatusRulesData.masterStatuses
 
-    async function fetchStatusRulesData(){
-        try{
-            const response = await fetch("/api/admin/status_rules");
-            if(response.status === 401){
-                navigate("/login");
-                return;
-            }
-            if(!response.ok){
-                throw new Error("データの取得に失敗しました");
-            }
-            const data: StatusRulesDataType = await response.json();
-            setStatusRulesData(data);
-        } catch (error){
-            console.error(error);
-        }
-    }
-        
      async function addHandleSubmit(e: React.FormEvent<HTMLElement>){
         e.preventDefault();
 
@@ -70,8 +70,8 @@ function AdminRules(){
         )return;
 
         try{
-            await handleAdd();
-            await fetchStatusRulesData();
+            const data = await handleAdd();
+            setStatusRulesData(data);
 
             setAddCategoryId("");
             setAddStatusId("");
@@ -108,8 +108,8 @@ function AdminRules(){
         )return;
        
         try{
-            await handleEdit(editingId,editCategoryId,editStatusId,editGainHours,editStatusRulesIsActive);
-            await fetchStatusRulesData();
+            const data = await handleEdit(editingId,editCategoryId,editStatusId,editGainHours,editStatusRulesIsActive);
+            setStatusRulesData(data);
 
             setEditingId("");
             setEditCategoryId("");
@@ -154,8 +154,8 @@ function AdminRules(){
 
         try{
             setDeleteId(statusRuleId);
-            await handleDelete(statusRuleId);
-            await fetchStatusRulesData();
+            const data = await handleDelete(statusRuleId);
+            setStatusRulesData(data);
 
             if(editingId === statusRuleId){
                 setEditingId("");
@@ -219,7 +219,7 @@ function AdminRules(){
             if (!response.ok) {
                 throw new Error(data.message);
             }
-            await fetchStatusRulesData();
+            setStatusRulesData(data);
             setCsvFile(null);
         }catch(error){
             console.error(error);

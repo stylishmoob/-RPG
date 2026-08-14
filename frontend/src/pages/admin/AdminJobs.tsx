@@ -45,8 +45,25 @@ function AdminJobs(){
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
     useEffect(() => {
-                fetchJobsData();
-            },[navigate]);
+        async function fetchJobsData(){
+            try{
+                const response = await fetch("/api/admin/jobs");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                    throw new Error("データの取得に失敗しました");
+                }
+                const data: JobsDataType = await response.json();
+                setJobsData(data);
+            } catch (error){
+                console.error(error);
+            }
+        }
+
+        fetchJobsData();
+    },[navigate]);
 
      if (!jobsData){
         return <div>Loading...</div>;
@@ -58,25 +75,6 @@ function AdminJobs(){
 
     const masterStatuses= jobsData.masterStatuses
     
-    async function fetchJobsData(){
-                    try{
-                        const response = await fetch("/api/admin/jobs");
-                        if(response.status === 401){
-                            navigate("/login");
-                            return;
-                        }
-                        if(!response.ok){
-                            throw new Error("データの取得に失敗しました");
-                        }
-                        const data: JobsDataType = await response.json();
-                        setJobsData(data);
-                    } catch (error){
-                        console.error(error);
-                    }
-                }
-
-    
-
     async function addHandleSubmit(e: React.FormEvent<HTMLElement>){
         e.preventDefault();
 
@@ -91,8 +89,8 @@ function AdminJobs(){
         {return};
 
         try{
-            await handleAdd();
-            await fetchJobsData();
+            const data = await handleAdd();
+            setJobsData(data);
 
             setAddJobName("");
             setAddRequirements([
@@ -138,8 +136,8 @@ function AdminJobs(){
         {return};
         
         try{
-            await handleEdit(editingId,editJobName,editJobIsActive,editJobIsDefault,editRequirements);
-            await fetchJobsData();
+            const data = await handleEdit(editingId,editJobName,editJobIsActive,editJobIsDefault,editRequirements);
+            setJobsData(data);
 
             setEditingId("");
             setEditJobName("");
@@ -195,8 +193,8 @@ function AdminJobs(){
 
         try{
             setDeleteJobId(jobId);
-            await handleDeleteJob(jobId);
-            await fetchJobsData();
+            const data = await handleDeleteJob(jobId);
+            setJobsData(data);
 
             if(editingId === jobId){
                 setEditingId("");
@@ -258,8 +256,8 @@ function AdminJobs(){
 
         try{
             setDeleteRequirementKey(requirementKey);
-            await handleDeleteJobRequirement(requirement.id);
-            await fetchJobsData();
+            const data = await handleDeleteJobRequirement(requirement.id);
+            setJobsData(data);
 
             if(editingId === requirement.jobId){
                 setEditRequirements((prev) =>
@@ -325,7 +323,7 @@ function AdminJobs(){
             if (!response.ok) {
                 throw new Error(data.message);
             }
-            await fetchJobsData();
+            setJobsData(data);
             setCsvFile(null);
         }catch(error){
             console.error(error);

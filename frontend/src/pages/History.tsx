@@ -42,12 +42,13 @@ function History() {
                 console.error(error);
             }
         }
+
         fetchHistoryData();
-        },[
-            ctx1Period,
-            ctx2Period,
-            navigate,
-        ]);
+    },[
+        ctx1Period,
+        ctx2Period,
+        navigate,
+    ]);
 
     
 

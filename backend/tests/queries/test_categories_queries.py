@@ -301,8 +301,14 @@ class CategoriesQueriesIntegrationTestCase(unittest.TestCase):
     def test_add_user_category_persists_relation_and_ignores_duplicate(self):
         new_category_id = self._insert_master_category("new", 1)
 
-        categories_queries.add_user_category(self.user_id, new_category_id)
-        categories_queries.add_user_category(self.user_id, new_category_id)
+        added_category = categories_queries.add_user_category(
+            self.user_id,
+            new_category_id,
+        )
+        duplicate_category = categories_queries.add_user_category(
+            self.user_id,
+            new_category_id,
+        )
 
         row = self._fetch_one(
             """
@@ -314,6 +320,14 @@ class CategoriesQueriesIntegrationTestCase(unittest.TestCase):
             (self.user_id, new_category_id),
         )
         self.assertEqual(row["count"], 1)
+        self.assertEqual(
+            added_category["category_name"],
+            f"{self.prefix}_new",
+        )
+        self.assertEqual(
+            duplicate_category["category_id"],
+            added_category["category_id"],
+        )
 
     def test_add_user_category_rolls_back_when_foreign_key_fails(self):
         missing_master_category_id = -1
@@ -341,7 +355,7 @@ class CategoriesQueriesIntegrationTestCase(unittest.TestCase):
             self.active_user_category_id,
         )
 
-        categories_queries.delete_user_category(
+        deleted_category = categories_queries.delete_user_category(
             self.user_id,
             self.active_user_category_id,
         )
@@ -363,6 +377,10 @@ class CategoriesQueriesIntegrationTestCase(unittest.TestCase):
             (time_log_id,),
         )
 
+        self.assertEqual(
+            deleted_category["category_id"],
+            self.active_user_category_id,
+        )
         self.assertIsNone(user_category)
         self.assertIsNone(time_log)
 
