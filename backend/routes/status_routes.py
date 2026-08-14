@@ -20,11 +20,7 @@ from backend.queries.time_logs_queries import(
 
 status_bp = Blueprint("status",__name__)
 
-@status_bp.get("/api/status")
-@user_required
-def api_status():
-    user_id=get_current_user_id()
-
+def get_status_data(user_id):
     logs=get_time_logs(user_id)
     user_status=get_user_statuses(user_id)
     user_achievements=get_user_achievements(user_id)
@@ -38,7 +34,7 @@ def api_status():
 
     exp_percent=min(current_exp/next_exp*100,100)
 
-    return jsonify({
+    return {
         "success": True,
         "user": {
             "id": user["id"],
@@ -77,7 +73,14 @@ def api_status():
             ],
 
         "is_admin": session.get("is_admin") == 1,
-})
+}
+
+@status_bp.get("/api/status")
+@user_required
+def api_status():
+    user_id=get_current_user_id()
+
+    return jsonify(get_status_data(user_id))
 
 @status_bp.post("/api/status/current_job")
 @user_required
@@ -102,7 +105,4 @@ def api_update_current_job():
             **result,
         }), 400
 
-    return jsonify({
-        "success": True,
-        **result,
-    })
+    return jsonify(get_status_data(user_id))

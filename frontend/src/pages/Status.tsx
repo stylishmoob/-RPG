@@ -13,29 +13,27 @@ function Status() {
     const [activeTab,setActiveTab] = useState<
         "profile" | "status" | "achievement"
         >("profile");
-
-    async function fetchStatusData(){
-        try{
-            const response = await fetch("/api/status");
-            if(response.status === 401){
-                navigate("/login");
-                return;
-            }
-            if(!response.ok){
-                throw new Error("データの取得に失敗しました");
-            }
-            const data: StatusDataType = await response.json();
-            setStatusData(data);
-            setCurrentJobId(String(data.user.current_job_id ?? ""));
-        }catch(error){
-            console.error(error);
-        }
-    }
-
     useEffect(() => {
+        async function fetchStatusData(){
+            try{
+                const response = await fetch("/api/status");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                    throw new Error("データの取得に失敗しました");
+                }
+                const data: StatusDataType = await response.json();
+                setStatusData(data);
+                setCurrentJobId(String(data.user.current_job_id ?? ""));
+            }catch(error){
+                console.error(error);
+            }
+        }
+
         fetchStatusData();
     },[navigate]);
-
     async function handleCurrentJobChange(nextJobId:string){
         setCurrentJobId(nextJobId);
 
@@ -59,7 +57,9 @@ function Status() {
                 throw new Error("職業の変更に失敗しました");
             }
 
-            await fetchStatusData();
+            const data: StatusDataType = await response.json();
+            setStatusData(data);
+            setCurrentJobId(String(data.user.current_job_id ?? ""));
         }catch(error){
             console.error(error);
         }

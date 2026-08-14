@@ -5,21 +5,41 @@ import type { HomeDataType,savedataType } from "../types/api";
 
 import styles from "../styles/home.module.css";
 
+function useTime() {
+        const[time , setTime] = useState(() => new Date());
+
+        useEffect(() => {
+            const id = setInterval (() => {
+                setTime(new Date());
+            }, 1000);
+
+            return () => clearInterval(id);
+        }, []);
+
+        return time;
+    }
+
 function Home() {
     const [HomeData,setHomeData] = useState<HomeDataType | null>(null);
 
-    const [CategoryId,setCategoryId] = useState(
+    const [selectedCategoryId,setSelectedCategoryId] = useState(
         localStorage.getItem("CategoryId") ?? ""
     );
     const navigate = useNavigate();
 
     const user_categories = HomeData?.user_categories ?? [];
 
-    const saveId = localStorage.getItem("CategoryId");
-
-    const exists = user_categories.some(
-        category => String(category.id) === saveId
+    const selectedExists = user_categories.some(
+        (category) =>
+            category.id === selectedCategoryId
     );
+
+    const effectiveCategoryId =
+        user_categories.length === 0
+            ? ""
+            : selectedExists
+                ? selectedCategoryId
+                : user_categories[0].id;
 
     const [StartTime,setStartTime] = useState<string | null>(null);   
     const [DurationSeconds,setDurationSeconds] = useState(0);
@@ -29,39 +49,13 @@ function Home() {
     const timerIdRef = useRef<number | null>(null);
     const startTimerRef = useRef<number>(0);
     const elapsedSecondsRef = useRef<number>(0);
+
+    const time = useTime();
    
     const [isLogoutModalOpen,setIsLogoutModalOpen] = useState(false);
 
     useEffect(() => {
-        fetchHomeData();
-    },[navigate]);
-
-    useEffect(() => {
-        if (user_categories.length === 0) return;
-
-        if (exists){
-        setCategoryId(saveId!);
-        }else{
-        setCategoryId(String(user_categories[0].id));
-        }
-    },[user_categories]);
-
-    useEffect(() => {
-        localStorage.setItem("CategoryId",CategoryId);
-    },[CategoryId]);
-
-    if (!HomeData){
-        return <div>Loading...</div>;
-    }
-
-    const HP = HomeData.user_statuses.find(s => s.name === "HP");
-    const MP = HomeData.user_statuses.find(s => s.name === "MP");
-
-     if (!HP || !MP){
-        return <div>ステータスデータが不足しています</div>;
-    }   
-
-    async function fetchHomeData(){
+        async function fetchHomeData(){
             try{
                 const response = await fetch("/api/home");
                 if(response.status === 401){
@@ -77,6 +71,24 @@ function Home() {
                 console.error(error);
             }
         }
+
+        fetchHomeData();
+    },[navigate]);
+
+    useEffect(() => {
+        localStorage.setItem("CategoryId",selectedCategoryId);
+    },[selectedCategoryId]);
+
+    if (!HomeData){
+        return <div>Loading...</div>;
+    }
+
+    const HP = HomeData.user_statuses.find(s => s.name === "HP");
+    const MP = HomeData.user_statuses.find(s => s.name === "MP");
+
+     if (!HP || !MP){
+        return <div>ステータスデータが不足しています</div>;
+    }
 
     async function logout() {
         try{
@@ -104,57 +116,54 @@ function Home() {
         return `${h}:${m}:${s}`;
     }
 
-    async function timerButton() {
-        if(!IsRunning){
+    async function runButton() { 
+        setSaveMessage("");
+        setIsRunning(true);
 
-            setSaveMessage("");
-            setIsRunning(true);
-            const now = Date.now();
+        startTimerRef.current=time.getTime(); 
+        setStartTime(time.toISOString());
 
-            startTimerRef.current=now; 
-            setStartTime(new Date(now).toISOString());
+        timerIdRef.current = window.setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTimerRef.current) / 1000);
 
-            timerIdRef.current = window.setInterval(() => {
-                const elapsed = Math.floor((Date.now() - startTimerRef.current) / 1000);
-
-                elapsedSecondsRef.current = elapsed;
-                setDurationSeconds(elapsed);
-            },1000);
-        }else{
-            setIsRunning(false);
-
-            if (timerIdRef.current != null){
-                clearInterval(timerIdRef.current);
-                timerIdRef.current=null;
-            }
-
-            const endTime = new Date().toISOString();
-            const durationseconds = elapsedSecondsRef.current;
-
-            setDurationSeconds(durationseconds);
-
-            try{
-                const result = await saveByFetch({
-                category_id: CategoryId,
-                start_time: StartTime,
-                end_time: endTime,
-                duration_seconds: durationseconds,});
-
-                await fetchHomeData();
-
-                setSaveMessage("保存しました");
-                console.log(result);
-                }catch(error){
-                    console.error(error);
-                    setSaveMessage("保存に失敗しました");
-                }
-            
-
-            elapsedSecondsRef.current = 0;
-            setDurationSeconds(0);
-        }
+            elapsedSecondsRef.current = elapsed;
+            setDurationSeconds(elapsed);
+        },1000);
     }
+        
+    async function stopButton(){
+        setIsRunning(false);
 
+        if (timerIdRef.current != null){
+            clearInterval(timerIdRef.current);
+            timerIdRef.current=null;
+        }
+
+        const endTime = new Date().toISOString();
+        const durationseconds = elapsedSecondsRef.current;
+
+        setDurationSeconds(durationseconds);
+
+        try{
+            const result = await saveByFetch({
+            category_id: effectiveCategoryId,
+            start_time: StartTime,
+            end_time: endTime,
+            duration_seconds: durationseconds,});
+
+            setHomeData(result);
+
+            setSaveMessage("保存しました");
+            console.log(result);
+            }catch(error){
+                console.error(error);
+                setSaveMessage("保存に失敗しました");
+            }
+        
+        elapsedSecondsRef.current = 0;
+        setDurationSeconds(0);
+    }
+    
     async function saveByFetch(data: savedataType){
             const response = await fetch("/api/save_action", {
             method:"POST",
@@ -166,7 +175,7 @@ function Home() {
             if (!response.ok){
                 throw new Error("保存に失敗しました");
             }
-            const result = await response.json();
+            const result: HomeDataType = await response.json();
             return result;
     }
   return (
@@ -268,15 +277,15 @@ function Home() {
                                 <button 
                                 type="button" 
                                 className={`${styles.btn}`} 
-                                onClick={timerButton} 
-                                disabled={user_categories.length===0}>
+                                onClick={IsRunning ? stopButton : runButton} 
+                                disabled={effectiveCategoryId === ""}>
                                 <span>{IsRunning ? "STOP" : "START"}</span>
                                 </button>     
                                 <select 
                                 aria-label="カテゴリー"
                                 className={`${styles.selectBox}`}
-                                value={CategoryId}
-                                onChange={(e) => setCategoryId(e.target.value)}
+                                value={effectiveCategoryId}
+                                onChange={(e) => setSelectedCategoryId(e.target.value)}
                                 required>
                                 
                                 {user_categories.map((category) =>(

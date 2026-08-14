@@ -57,9 +57,13 @@ def delete_user_category(user_id,category_id):
             DELETE FROM user_categories
             WHERE id =%s
             AND user_id=%s
+            RETURNING id AS category_id
             """,(category_id,user_id))
+
+        deleted_category=cur.fetchone()
         
         conn.commit()
+        return deleted_category
 
     except Exception:
         conn.rollback()
@@ -79,8 +83,22 @@ def add_user_category(user_id,master_category_id):
             VALUES (%s,%s)
             ON CONFLICT (user_id,master_category_id) DO NOTHING
             """,(user_id,master_category_id)) 
+
+        cur.execute("""
+            SELECT user_categories.id AS category_id,
+                   master_categories.category_name AS category_name
+            FROM user_categories
+            JOIN master_categories
+            ON user_categories.master_category_id=master_categories.id
+            WHERE user_categories.user_id=%s
+            AND user_categories.master_category_id=%s
+            AND master_categories.is_active=1
+            """,(user_id,master_category_id))
+
+        user_category=cur.fetchone()
     
         conn.commit()
+        return user_category
 
     except Exception:
         conn.rollback()

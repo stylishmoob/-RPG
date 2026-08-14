@@ -30,31 +30,31 @@ function AdminStatuses(){
     const [csvFile, setCsvFile] = useState<File | null>(null);
 
     useEffect(() => {
-                fetchStatusesData();
-            },[navigate]);
+        async function fetchStatusesData(){
+            try{
+                const response = await fetch("/api/admin/statuses");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                throw new Error("データの取得に失敗しました");
+                }
+                const data: StatusesDataType = await response.json();
+                setStatusesData(data);
+            } catch (error){
+                console.error(error);
+            }
+        }
+
+        fetchStatusesData();
+    },[navigate]);
 
     if (!StatusesData){
         return <div>Loading...</div>;
     }
 
     const masterStatuses = StatusesData.masterStatuses
-
-    async function fetchStatusesData(){
-                    try{
-                        const response = await fetch("/api/admin/statuses");
-                        if(response.status === 401){
-                            navigate("/login");
-                            return;
-                        }
-                        if(!response.ok){
-                            throw new Error("データの取得に失敗しました");
-                        }
-                        const data: StatusesDataType = await response.json();
-                        setStatusesData(data);
-                    } catch (error){
-                        console.error(error);
-                    }
-                }
 
     async function addHandleSubmit(e: React.FormEvent<HTMLElement>){
         e.preventDefault();
@@ -65,8 +65,8 @@ function AdminStatuses(){
         ) return;
 
         try{
-            await handleAdd();
-            await fetchStatusesData();
+            const data = await handleAdd();
+            setStatusesData(data);
 
             setAddStatusName("");
             setAddStatusDefaultValue("");
@@ -103,14 +103,14 @@ function AdminStatuses(){
         ) return;
        
         try{
-            await handleEdit(
+            const data = await handleEdit(
                 editingId,
                 editStatusName,
                 editStatusDefaultValue,
                 editStatusType,
                 editStatusIsActive
             );
-            await fetchStatusesData();
+            setStatusesData(data);
 
             setEditingId("");
             setEditStatusName("");
@@ -156,8 +156,8 @@ function AdminStatuses(){
         setDeleteId(statusId);
 
         try{
-            await handleDelete(statusId);
-            await fetchStatusesData();
+            const data = await handleDelete(statusId);
+            setStatusesData(data);
 
             if(editingId === statusId){
                 setEditingId("");
@@ -222,7 +222,7 @@ function AdminStatuses(){
             if (!response.ok) {
                 throw new Error(data.message);
             }
-            await fetchStatusesData();
+            setStatusesData(data);
             setCsvFile(null);
         }catch(error){
             console.error(error);

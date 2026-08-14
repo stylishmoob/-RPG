@@ -91,8 +91,16 @@ class AdminStatusRouteTestCase(unittest.TestCase):
 
     def test_add_status_calls_query(self):
         self.login()
+        latest_statuses = {
+            "success": True,
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_status_routes, "add_master_status") as add_master_status:
+        with patch.object(admin_status_routes, "add_master_status") as add_master_status, patch.object(
+            admin_status_routes,
+            "get_admin_statuses_data",
+            return_value=latest_statuses,
+        ) as get_admin_statuses_data:
             response = self.client.post(
                 "/api/admin/statuses/add",
                 json={
@@ -103,13 +111,22 @@ class AdminStatusRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_statuses)
         add_master_status.assert_called_once_with("Strength", "10", "physical")
+        get_admin_statuses_data.assert_called_once_with()
 
     def test_edit_status_calls_query(self):
         self.login()
+        latest_statuses = {
+            "success": True,
+            "masterStatuses": [],
+        }
 
-        with patch.object(admin_status_routes, "edit_master_status") as edit_master_status:
+        with patch.object(admin_status_routes, "edit_master_status") as edit_master_status, patch.object(
+            admin_status_routes,
+            "get_admin_statuses_data",
+            return_value=latest_statuses,
+        ) as get_admin_statuses_data:
             response = self.client.post(
                 "/api/admin/statuses/edit",
                 json={
@@ -122,11 +139,16 @@ class AdminStatusRouteTestCase(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"success": True})
+        self.assertEqual(response.get_json(), latest_statuses)
         edit_master_status.assert_called_once_with("3", "Focus", "12", "mental", False)
+        get_admin_statuses_data.assert_called_once_with()
 
     def test_delete_status_returns_query_result(self):
         self.login()
+        latest_statuses = {
+            "success": True,
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_status_routes,
@@ -138,7 +160,11 @@ class AdminStatusRouteTestCase(unittest.TestCase):
                 "deleted_status_rules": 1,
                 "deleted_job_requirements": 1,
             },
-        ) as delete_master_status:
+        ) as delete_master_status, patch.object(
+            admin_status_routes,
+            "get_admin_statuses_data",
+            return_value=latest_statuses,
+        ) as get_admin_statuses_data:
             response = self.client.post(
                 "/api/admin/statuses/delete",
                 json={
@@ -149,6 +175,7 @@ class AdminStatusRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "masterStatuses": [],
             "deleted": True,
             "status_id": "3",
             "deleted_user_statuses": 2,
@@ -156,9 +183,14 @@ class AdminStatusRouteTestCase(unittest.TestCase):
             "deleted_job_requirements": 1,
         })
         delete_master_status.assert_called_once_with("3")
+        get_admin_statuses_data.assert_called_once_with()
 
     def test_import_status_returns_success_result(self):
         self.login()
+        latest_statuses = {
+            "success": True,
+            "masterStatuses": [],
+        }
 
         with patch.object(
             admin_status_routes,
@@ -169,7 +201,11 @@ class AdminStatusRouteTestCase(unittest.TestCase):
                 "imported_count": 1,
                 "errors": [],
             },
-        ) as import_status_csv:
+        ) as import_status_csv, patch.object(
+            admin_status_routes,
+            "get_admin_statuses_data",
+            return_value=latest_statuses,
+        ) as get_admin_statuses_data:
             response = self.client.post(
                 "/api/admin/statuses/import",
                 data={
@@ -184,12 +220,14 @@ class AdminStatusRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "masterStatuses": [],
             "message": "imported",
             "imported_count": 1,
             "errors": [],
         })
 
         import_status_csv.assert_called_once()
+        get_admin_statuses_data.assert_called_once_with()
         csv_file = import_status_csv.call_args.args[0]
         self.assertEqual(csv_file.filename, "statuses.csv")
 

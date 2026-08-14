@@ -23,10 +23,13 @@ admin_achievement_bp=Blueprint(
 @admin_achievement_bp.get("")
 @admin_required
 def api_admin_achievements():
+    return jsonify(get_admin_achievements_data())
+
+def get_admin_achievements_data():
     master_achievements=get_master_achievements()
     master_categories=get_master_categories()
 
-    return jsonify({
+    return {
         "success":True,
         "achievements":[
             {
@@ -49,7 +52,6 @@ def api_admin_achievements():
             for row in master_categories
         ],
         }
-    )
     
 @admin_achievement_bp.post("/add")
 @admin_required
@@ -64,9 +66,7 @@ def api_admin_add_achievements():
 
     add_master_achievement(required_category_id,required_hours,achievement_name,title_name)
 
-    return jsonify({
-        "success":True,
-    })
+    return jsonify(get_admin_achievements_data())
 
 @admin_achievement_bp.post("/edit")
 @admin_required
@@ -83,9 +83,7 @@ def api_admin_edit_achievements():
 
     edit_master_achievement(achievement_id,required_category_id,required_hours,achievement_name,title_name,is_active)
 
-    return jsonify({
-        "success":True,
-    })
+    return jsonify(get_admin_achievements_data())
 
 @admin_achievement_bp.post("/delete")
 @admin_required
@@ -95,7 +93,7 @@ def api_admin_delete_achievements():
     result=delete_master_achievement(achievement_id)
 
     return jsonify({
-        "success":True,
+        **get_admin_achievements_data(),
         **result,
     })
 
@@ -108,6 +106,12 @@ def api_admin_import_achievements():
         result=import_achievement_csv(csv_file)
         
         status_code=200 if result["success"] else 400
+
+        if result["success"]:
+            return jsonify({
+                **get_admin_achievements_data(),
+                **result,
+            }), status_code
 
         return jsonify(result), status_code 
 

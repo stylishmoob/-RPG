@@ -25,11 +25,14 @@ admin_job_bp=Blueprint(
 @admin_job_bp.get("")
 @admin_required
 def api_admin_jobs():
+    return jsonify(get_admin_jobs_data())
+
+def get_admin_jobs_data():
     master_statuses=get_master_statuses()
     master_jobs=get_master_jobs()
     job_requirements=get_job_requirements()
 
-    return jsonify({
+    return {
         "success":True,
 
         "masterJobs":[{
@@ -57,7 +60,7 @@ def api_admin_jobs():
             }
         for row in master_statuses
         ],
-    })
+    }
     
 @admin_job_bp.post("/add")
 @admin_required
@@ -69,10 +72,7 @@ def api_admin_add_job():
 
     add_admin_job(job_name,requirements)
 
-    return jsonify({
-        "success":True,
-    }
-    )
+    return jsonify(get_admin_jobs_data())
 
 @admin_job_bp.post("/delete")
 @admin_required
@@ -96,10 +96,9 @@ def api_admin_delete_job():
         }), 400
 
     return jsonify({
-        "success":True,
+        **get_admin_jobs_data(),
         **result,
-    }
-    )
+    })
 
 @admin_job_bp.post("/requirements/delete")
 @admin_required
@@ -117,10 +116,9 @@ def api_admin_delete_job_requirement():
     result=delete_job_requirement(requirement_id)
 
     return jsonify({
-        "success":True,
+        **get_admin_jobs_data(),
         **result,
-    }
-    )
+    })
 
 @admin_job_bp.post("/edit")
 @admin_required
@@ -135,10 +133,7 @@ def api_admin_edit_job():
     
     edit_admin_job(job_id,job_name,is_active,is_default,requirements)
 
-    return jsonify({
-        "success":True,
-    }
-    )
+    return jsonify(get_admin_jobs_data())
 
 @admin_job_bp.post("/import")
 @admin_required
@@ -149,6 +144,12 @@ def api_admin_import_jobs():
         result=import_jobs_csv(csv_file)
         
         status_code=200 if result["success"] else 400
+
+        if result["success"]:
+            return jsonify({
+                **get_admin_jobs_data(),
+                **result,
+            }), status_code
 
         return jsonify(result), status_code 
 

@@ -23,9 +23,12 @@ reset_user_data_bp=Blueprint(
 @admin_user_bp.get("")
 @admin_required
 def api_admin_users():
+    return jsonify(get_admin_users_data())
+
+def get_admin_users_data():
     admin_users=get_admin_users()
 
-    return jsonify({
+    return {
         "success":True,
         "users":[
             {
@@ -38,7 +41,7 @@ def api_admin_users():
             }
             for row in admin_users
         ],
-    })
+    }
 
 @admin_user_bp.post("/edit")
 @admin_required
@@ -51,7 +54,7 @@ def api_admin_edit_user():
     result=edit_admin_user_active(user_id,is_active)
 
     return jsonify({
-        "success":True,
+        **get_admin_users_data(),
         **result,
     })
 
@@ -77,7 +80,7 @@ def api_admin_delete_user():
         }), 400
 
     return jsonify({
-        "success":True,
+        **get_admin_users_data(),
         **result,
     })
 
@@ -103,6 +106,6 @@ def api_reset_user_data():
         }), 400
 
     return jsonify({
-        "success":True,
+        **get_admin_users_data(),
         **result,
     })

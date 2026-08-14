@@ -19,9 +19,12 @@ admin_status_bp=Blueprint(
 @admin_status_bp.get("")
 @admin_required
 def api_admin_statuses():
+    return jsonify(get_admin_statuses_data())
+
+def get_admin_statuses_data():
     master_statuses=get_master_statuses()
 
-    return jsonify({
+    return {
         "success":True,
         "masterStatuses":[
             {
@@ -33,7 +36,7 @@ def api_admin_statuses():
             }
             for row in master_statuses
         ],
-    })
+    }
 
 @admin_status_bp.post("/add")
 @admin_required
@@ -46,9 +49,7 @@ def api_admin_add_status():
 
     add_master_status(status_name,default_value,status_type)
 
-    return jsonify({
-        "success":True
-    })
+    return jsonify(get_admin_statuses_data())
 
 @admin_status_bp.post("/edit")
 @admin_required
@@ -67,9 +68,7 @@ def api_admin_edit_status():
                        status_type,
                        is_active)
     
-    return jsonify({
-        "success":True
-    })
+    return jsonify(get_admin_statuses_data())
 
 @admin_status_bp.post("/delete")
 @admin_required
@@ -79,7 +78,7 @@ def api_admin_delete_status():
     result=delete_master_status(status_id)
 
     return jsonify({
-        "success":True,
+        **get_admin_statuses_data(),
         **result,
     })
 
@@ -92,6 +91,12 @@ def api_admin_import_status():
         result=import_status_csv(csv_file)
         
         status_code=200 if result["success"] else 400
+
+        if result["success"]:
+            return jsonify({
+                **get_admin_statuses_data(),
+                **result,
+            }), status_code
 
         return jsonify(result), status_code 
 

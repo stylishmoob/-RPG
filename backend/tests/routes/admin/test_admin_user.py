@@ -95,6 +95,10 @@ class AdminUserRouteTestCase(unittest.TestCase):
 
     def test_edit_user_active_returns_query_result(self):
         self.login()
+        latest_users = {
+            "success": True,
+            "users": [],
+        }
 
         with patch.object(
             admin_user_routes,
@@ -103,7 +107,11 @@ class AdminUserRouteTestCase(unittest.TestCase):
                 "updated": True,
                 "user_id": "2",
             },
-        ) as edit_admin_user_active:
+        ) as edit_admin_user_active, patch.object(
+            admin_user_routes,
+            "get_admin_users_data",
+            return_value=latest_users,
+        ) as get_admin_users_data:
             response = self.client.post(
                 "/api/admin/users/edit",
                 json={
@@ -115,10 +123,12 @@ class AdminUserRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "users": [],
             "updated": True,
             "user_id": "2",
         })
         edit_admin_user_active.assert_called_once_with("2", False)
+        get_admin_users_data.assert_called_once_with()
 
     def test_delete_user_requires_user_id(self):
         self.login()
@@ -131,6 +141,10 @@ class AdminUserRouteTestCase(unittest.TestCase):
 
     def test_delete_user_returns_query_result(self):
         self.login()
+        latest_users = {
+            "success": True,
+            "users": [],
+        }
 
         with patch.object(
             admin_user_routes,
@@ -143,7 +157,11 @@ class AdminUserRouteTestCase(unittest.TestCase):
                 "deleted_user_jobs": 1,
                 "deleted_user_achievements": 2,
             },
-        ) as delete_admin_user:
+        ) as delete_admin_user, patch.object(
+            admin_user_routes,
+            "get_admin_users_data",
+            return_value=latest_users,
+        ) as get_admin_users_data:
             response = self.client.post(
                 "/api/admin/users/delete",
                 json={
@@ -154,6 +172,7 @@ class AdminUserRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "users": [],
             "deleted": True,
             "user_id": "2",
             "deleted_time_logs": 4,
@@ -162,6 +181,7 @@ class AdminUserRouteTestCase(unittest.TestCase):
             "deleted_user_achievements": 2,
         })
         delete_admin_user.assert_called_once_with("2")
+        get_admin_users_data.assert_called_once_with()
 
     def test_delete_user_returns_bad_request_for_value_error(self):
         self.login()
@@ -195,6 +215,10 @@ class AdminUserRouteTestCase(unittest.TestCase):
 
     def test_reset_user_data_returns_query_result(self):
         self.login()
+        latest_users = {
+            "success": True,
+            "users": [],
+        }
 
         with patch.object(
             admin_user_routes,
@@ -204,7 +228,11 @@ class AdminUserRouteTestCase(unittest.TestCase):
                 "user_id": "2",
                 "current_job_id": "1",
             },
-        ) as reset_admin_user_data:
+        ) as reset_admin_user_data, patch.object(
+            admin_user_routes,
+            "get_admin_users_data",
+            return_value=latest_users,
+        ) as get_admin_users_data:
             response = self.client.post(
                 "/api/reset_user_data",
                 json={
@@ -215,11 +243,13 @@ class AdminUserRouteTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "success": True,
+            "users": [],
             "reset": True,
             "user_id": "2",
             "current_job_id": "1",
         })
         reset_admin_user_data.assert_called_once_with("2")
+        get_admin_users_data.assert_called_once_with()
 
     def test_reset_user_data_returns_bad_request_for_value_error(self):
         self.login()

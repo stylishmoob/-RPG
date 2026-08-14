@@ -34,9 +34,26 @@ function AdminAchievements(){
 
     const [csvFile,setCsvFile] = useState<File | null>(null);
 
-     useEffect(() => {
-            fetchAchievementsData();
-        },[navigate]);
+    useEffect(() => {
+        async function fetchAchievementsData(){
+            try{
+                const response = await fetch("/api/admin/achievements");
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                if(!response.ok){
+                    throw new Error("データの取得に失敗しました");
+                }
+                const data: AchievementsDataType = await response.json();
+                setAchievementsData(data);
+            } catch (error){
+                console.error(error);
+            }
+        }
+
+        fetchAchievementsData();
+    },[navigate]);
 
     if (!AchievementsData){
         return <div>Loading...</div>;
@@ -46,23 +63,6 @@ function AdminAchievements(){
 
     const masterCategories = AchievementsData.mastercategories
 
-
-    async function fetchAchievementsData(){
-                try{
-                    const response = await fetch("/api/admin/achievements");
-                    if(response.status === 401){
-                        navigate("/login");
-                        return;
-                    }
-                    if(!response.ok){
-                        throw new Error("データの取得に失敗しました");
-                    }
-                    const data: AchievementsDataType = await response.json();
-                    setAchievementsData(data);
-                } catch (error){
-                    console.error(error);
-                }
-            }
 
     async function addAchievementSubmit(e: React.FormEvent<HTMLElement>){
         e.preventDefault();
@@ -75,8 +75,8 @@ function AdminAchievements(){
         ) return;
 
         try{
-            await handleAdd();
-            await fetchAchievementsData();
+            const data = await handleAdd();
+            setAchievementsData(data);
 
             setAddCategoryId("");
             setAddHours(null);
@@ -117,8 +117,8 @@ function AdminAchievements(){
         ) return;
        
         try{
-            await handleEdit(editingId,editCategoryId,editHours,editAchievementName,editTitleName,editAchievementIsActive);
-            await fetchAchievementsData();
+            const data = await handleEdit(editingId,editCategoryId,editHours,editAchievementName,editTitleName,editAchievementIsActive);
+            setAchievementsData(data);
 
             setEditingId("");
             setEditHours(null);
@@ -166,8 +166,8 @@ function AdminAchievements(){
         setDeleteId(achievementId);
 
         try{
-            await handleDelete(achievementId);
-            await fetchAchievementsData();
+            const data = await handleDelete(achievementId);
+            setAchievementsData(data);
 
             if(editingId === achievementId){
                 setEditingId("");
@@ -233,7 +233,7 @@ function AdminAchievements(){
             if (!response.ok) {
                 throw new Error(data.message);
             }
-            await fetchAchievementsData();
+            setAchievementsData(data);
             setCsvFile(null);
         }catch(error){
             console.error(error);
