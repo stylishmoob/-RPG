@@ -1,12 +1,13 @@
-from flask import Blueprint, jsonify,request
-from backend.utils.decorators import user_required
-from backend.utils.auth_utils import get_current_user_id
+from flask import Blueprint, jsonify, request
+
 from backend.queries.categories_queries import (
+    add_user_category,
+    delete_user_category,
     get_user_categories,
     get_user_master_categories,
-    delete_user_category,
-    add_user_category,
 )
+from backend.utils.auth_utils import get_current_user_id
+from backend.utils.decorators import user_required
 
 category_bp = Blueprint("category", __name__)
 

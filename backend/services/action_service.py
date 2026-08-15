@@ -1,27 +1,27 @@
-from flask import Blueprint, jsonify,request, session
-from backend.utils.decorators import user_required
-from backend.utils.auth_utils import get_current_user_id
+from flask import Blueprint, jsonify, request, session
 
-from backend.queries.time_logs_queries import(
-    save_time_logs,
-    get_today_logs,
-)
-from backend.queries.statuses_queries import(
-    status_cir,
-    get_user_statuses,
-    get_user_by_id,
-)
-from backend.queries.jobs_queries import(
-    check_user_job,
-    get_user_jobs,
-)
-from backend.queries.achievements_queries import(
+from backend.queries.achievements_queries import (
     check_category_achievement,
     get_user_achievements,
 )
-from backend.queries.categories_queries import(
+from backend.queries.categories_queries import (
     get_user_categories,
 )
+from backend.queries.jobs_queries import (
+    check_user_job,
+    get_user_jobs,
+)
+from backend.queries.statuses_queries import (
+    get_user_by_id,
+    get_user_statuses,
+    status_cir,
+)
+from backend.queries.time_logs_queries import (
+    get_today_logs,
+    save_time_logs,
+)
+from backend.utils.auth_utils import get_current_user_id
+from backend.utils.decorators import user_required
 
 action_bp = Blueprint("save_action",__name__)
 

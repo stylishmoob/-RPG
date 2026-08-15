@@ -1,10 +1,10 @@
-from flask import Flask
 import csv
 import io
 
-from backend.db import get_db_connection
+from flask import Flask
 
-from backend.queries.admin.status_queries import(
+from backend.db import get_db_connection
+from backend.queries.admin.status_queries import (
     get_status_id_by_name,
 )
 

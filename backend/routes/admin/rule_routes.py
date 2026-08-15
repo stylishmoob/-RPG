@@ -1,22 +1,22 @@
-from flask import Blueprint, jsonify,request
 import csv
-from backend.utils.decorators import admin_required
 
-from backend.queries.admin.rule_queries import(
-    get_master_status_rules,
+import psycopg
+from flask import Blueprint, jsonify, request
+
+from backend.queries.admin.category_queries import (
+    get_master_categories,
+)
+from backend.queries.admin.rule_queries import (
     add_status_rules,
     delete_status_rule,
     edit_status_rules,
-    import_status_rules_csv
+    get_master_status_rules,
+    import_status_rules_csv,
 )
-
-from backend.queries.admin.status_queries import(
+from backend.queries.admin.status_queries import (
     get_master_statuses,
 )
-
-from backend.queries.admin.category_queries import(
-    get_master_categories,
-)
+from backend.utils.decorators import admin_required
 
 admin_rule_bp=Blueprint(
     "admin_rule",
@@ -135,7 +135,7 @@ def api_admin_import_status_rules():
             "message": "CSVの形式が正しくありません",
         }), 400
 
-    except Exception as error:
+    except psycopg.Error as error:
         print(error)
 
         return jsonify({

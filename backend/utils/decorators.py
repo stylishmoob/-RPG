@@ -1,6 +1,7 @@
 from functools import wraps
 
-from flask import session,jsonify
+from flask import jsonify, session
+
 
 def admin_required(func):
     @wraps(func)

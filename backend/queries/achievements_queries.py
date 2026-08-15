@@ -1,8 +1,7 @@
 from flask import Flask
 
 from backend.db import get_db_connection
-
-from backend.queries.time_logs_queries import(
+from backend.queries.time_logs_queries import (
     get_category_summary,
 )
 

@@ -1,27 +1,23 @@
-from flask import Blueprint, jsonify,request,session
-from backend.utils.decorators import user_required
-from backend.utils.auth_utils import get_current_user_id
-from backend.queries.statuses_queries import (
-    get_user_statuses,
-    get_user_by_id
+from flask import Blueprint, jsonify, request, session
+
+from backend.queries.achievements_queries import (
+    get_user_achievements,
 )
 from backend.queries.jobs_queries import (
     get_user_jobs,
     update_current_job,
 )
-
-from backend.queries.achievements_queries import (
-    get_user_achievements,
-)
-
-from backend.queries.time_logs_queries import(
+from backend.queries.statuses_queries import get_user_by_id, get_user_statuses
+from backend.queries.time_logs_queries import (
     get_time_logs,
 )
+from backend.utils.auth_utils import get_current_user_id
+from backend.utils.decorators import user_required
 
 status_bp = Blueprint("status",__name__)
 
 def get_status_data(user_id):
-    logs=get_time_logs(user_id)
+    get_time_logs(user_id)
     user_status=get_user_statuses(user_id)
     user_achievements=get_user_achievements(user_id)
     user_jobs=get_user_jobs(user_id)

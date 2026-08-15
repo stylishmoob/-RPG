@@ -1,10 +1,11 @@
-from flask import Blueprint, jsonify,request
-from backend.utils.decorators import user_required
-from backend.utils.auth_utils import get_current_user_id
-from backend.queries.time_logs_queries import(
+from flask import Blueprint, jsonify, request
+
+from backend.queries.time_logs_queries import (
     get_category_summary,
     get_daily_summary,
 )
+from backend.utils.auth_utils import get_current_user_id
+from backend.utils.decorators import user_required
 
 history_bp = Blueprint("history", __name__)
 

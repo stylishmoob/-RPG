@@ -3,10 +3,10 @@ import os
 import unittest
 import uuid
 
+import psycopg
 from werkzeug.datastructures import FileStorage
 
-import backend.config as config
-import backend.db as db
+from backend import config, db
 from backend.db import get_db_connection
 from backend.table import init_db
 
@@ -48,7 +48,7 @@ def ensure_database_ready():
             conn.close()
             init_db()
             _DATABASE_READY = True
-        except Exception as error:
+        except psycopg.Error as error:
             _DATABASE_READY = False
             _DATABASE_ERROR = error
 

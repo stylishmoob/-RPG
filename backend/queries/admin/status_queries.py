@@ -1,6 +1,8 @@
-from flask import Flask
 import csv
 import io
+
+import psycopg
+from flask import Flask
 
 from backend.db import get_db_connection
 
@@ -17,7 +19,7 @@ def get_master_statuses():
         master_statuses=cur.fetchall()
         return master_statuses
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
         raise
 
@@ -56,7 +58,7 @@ def edit_master_status(status_id,status_name,default_value,status_type,is_active
         
         conn.commit()
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
 
     finally:
@@ -116,7 +118,7 @@ def delete_master_status(status_id):
             "deleted_user_statuses": deleted_user_statuses,
         }
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
         raise
 

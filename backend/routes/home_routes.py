@@ -1,29 +1,21 @@
 from flask import Blueprint, jsonify, session
 
-from backend.utils.decorators import user_required
-from backend.utils.auth_utils import get_current_user_id
-
+from backend.queries.achievements_queries import (
+    get_user_achievements,
+)
 from backend.queries.categories_queries import (
     get_user_categories,
 )
-
-from backend.queries.statuses_queries import (
-    get_user_statuses,
-    get_user_by_id
-)
-
-from backend.queries.time_logs_queries import(
-    get_today_logs,
-    get_time_logs,
-)
-from backend.queries.jobs_queries import(
+from backend.queries.jobs_queries import (
     get_user_jobs,
 )
-from backend.queries.achievements_queries import(
-    get_user_achievements,
+from backend.queries.statuses_queries import get_user_by_id, get_user_statuses
+from backend.queries.time_logs_queries import (
+    get_time_logs,
+    get_today_logs,
 )
-
-
+from backend.utils.auth_utils import get_current_user_id
+from backend.utils.decorators import user_required
 
 home_bp = Blueprint("home", __name__)
 
@@ -32,7 +24,7 @@ home_bp = Blueprint("home", __name__)
 def api_home():
     user_id=get_current_user_id()
 
-    logs=get_time_logs(user_id)
+    get_time_logs(user_id)
     user_categories=get_user_categories(user_id)
     today_logs=get_today_logs(user_id)
     user_statuses=get_user_statuses(user_id)

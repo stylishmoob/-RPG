@@ -1,23 +1,21 @@
-from flask import Flask, send_from_directory
 import os
 from pathlib import Path
 
-from backend.table import initialize_database
+from flask import Flask, send_from_directory
 
-from backend.routes.auth import auth_bp
-from backend.routes.home_routes import home_bp
-from backend.routes.category_routes import category_bp
-from backend.routes.status_routes import status_bp
-from backend.routes.history_routes import history_bp
-
-from backend.services.action_service import action_bp
-
-from backend.routes.admin.category_routes import admin_category_bp
-from backend.routes.admin.status_routes import admin_status_bp
-from backend.routes.admin.job_routes import admin_job_bp
 from backend.routes.admin.achievement_routes import admin_achievement_bp
+from backend.routes.admin.category_routes import admin_category_bp
+from backend.routes.admin.job_routes import admin_job_bp
 from backend.routes.admin.rule_routes import admin_rule_bp
+from backend.routes.admin.status_routes import admin_status_bp
 from backend.routes.admin.user_routes import admin_user_bp, reset_user_data_bp
+from backend.routes.auth import auth_bp
+from backend.routes.category_routes import category_bp
+from backend.routes.history_routes import history_bp
+from backend.routes.home_routes import home_bp
+from backend.routes.status_routes import status_bp
+from backend.services.action_service import action_bp
+from backend.table import initialize_database
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = PROJECT_DIR / "frontend" / "dist"

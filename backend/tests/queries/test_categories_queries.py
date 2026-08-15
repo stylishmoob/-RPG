@@ -12,7 +12,6 @@ configure_database_connect_timeout()
 
 from backend.db import get_db_connection
 from backend.queries import categories_queries
-from backend.table import init_db
 
 
 class CategoriesQueriesIntegrationTestCase(unittest.TestCase):

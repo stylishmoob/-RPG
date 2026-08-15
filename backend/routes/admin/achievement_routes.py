@@ -1,18 +1,19 @@
-from flask import Blueprint, jsonify,request
 import csv
-from backend.utils.decorators import admin_required
 
-from backend.queries.admin.achievement_queries import(
-    get_master_achievements,
+import psycopg
+from flask import Blueprint, jsonify, request
+
+from backend.queries.admin.achievement_queries import (
     add_master_achievement,
-    edit_master_achievement,
     delete_master_achievement,
+    edit_master_achievement,
+    get_master_achievements,
     import_achievement_csv,
 )
-
-from backend.queries.admin.category_queries import(
+from backend.queries.admin.category_queries import (
     get_master_categories,
 )
+from backend.utils.decorators import admin_required
 
 admin_achievement_bp=Blueprint(
     "admin_achievement",
@@ -127,7 +128,7 @@ def api_admin_import_achievements():
             "message": "CSVの形式が正しくありません",
         }), 400
 
-    except Exception as error:
+    except psycopg.Error as error:
         print(error)
 
         return jsonify({

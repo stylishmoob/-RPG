@@ -1,9 +1,9 @@
-from flask import Flask
 import csv
 import io
 
-from backend.db import get_db_connection
+from flask import Flask
 
+from backend.db import get_db_connection
 from backend.queries.admin.category_queries import (
     get_category_id,
 )

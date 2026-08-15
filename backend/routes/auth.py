@@ -1,12 +1,12 @@
-from flask import Blueprint, jsonify, session,request
+from flask import Blueprint, jsonify, request, session
 from psycopg import errors
+from werkzeug.security import check_password_hash, generate_password_hash
 
-from werkzeug.security import check_password_hash,generate_password_hash
-
-from backend.queries.users_queries import(
-    get_user_by_name,
+from backend.queries.users_queries import (
     create_user,
+    get_user_by_name,
 )
+
 auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/api/login",methods=["POST"])

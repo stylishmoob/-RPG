@@ -1,15 +1,16 @@
-from flask import Blueprint, jsonify,request
 import csv
-from backend.utils.decorators import admin_required
 
-from backend.queries.admin.category_queries import(
-    get_master_categories,
+import psycopg
+from flask import Blueprint, jsonify, request
+
+from backend.queries.admin.category_queries import (
     add_master_category,
-    edit_master_category,
     delete_master_category,
+    edit_master_category,
+    get_master_categories,
     import_category_csv,
 )
-
+from backend.utils.decorators import admin_required
 
 admin_category_bp=Blueprint(
     "admin_category",
@@ -101,7 +102,7 @@ def api_admin_import_categories():
             "message": "CSVの形式が正しくありません",
         }), 400
 
-    except Exception as error:
+    except psycopg.Error as error:
         print(error)
 
         return jsonify({

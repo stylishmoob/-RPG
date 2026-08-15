@@ -1,13 +1,12 @@
 from flask import Blueprint, jsonify, request
 
-from backend.utils.decorators import admin_required
-
 from backend.queries.admin.user_queries import (
-    get_admin_users,
-    edit_admin_user_active,
-    reset_admin_user_data,
     delete_admin_user,
+    edit_admin_user_active,
+    get_admin_users,
+    reset_admin_user_data,
 )
+from backend.utils.decorators import admin_required
 
 admin_user_bp=Blueprint(
     "admin_user",

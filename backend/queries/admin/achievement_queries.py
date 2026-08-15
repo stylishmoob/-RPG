@@ -1,9 +1,10 @@
-from flask import Flask
 import csv
 import io
 
-from backend.db import get_db_connection
+import psycopg
+from flask import Flask
 
+from backend.db import get_db_connection
 from backend.queries.admin.category_queries import (
     get_category_id,
 )
@@ -31,7 +32,7 @@ def get_master_achievements():
         master_achievements=cur.fetchall()
         return master_achievements
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
         raise
 
@@ -51,7 +52,7 @@ def add_master_achievement(required_category_id,required_hours,achievement_name,
 
         conn.commit()
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
 
     finally:
@@ -123,7 +124,7 @@ def delete_master_achievement(achievement_id):
             "deleted_user_achievements": deleted_user_achievements,
         }
 
-    except Exception:
+    except psycopg.Error:
         conn.rollback()
         raise
 

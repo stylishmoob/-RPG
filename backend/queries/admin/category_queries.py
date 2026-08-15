@@ -1,12 +1,10 @@
-from flask import Flask
 import csv
 import io
 
-from backend.db import get_db_connection
+from flask import Flask
 
-from backend.queries.admin.common_queries import(
-    insert_default_category_achievements
-)
+from backend.db import get_db_connection
+from backend.queries.admin.common_queries import insert_default_category_achievements
 
 app=Flask(__name__)
 

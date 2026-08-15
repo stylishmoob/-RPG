@@ -1,20 +1,21 @@
-from flask import Blueprint, jsonify,request
 import csv
-from backend.utils.decorators import admin_required
+
+import psycopg
+from flask import Blueprint, jsonify, request
 
 from backend.queries.admin.job_queries import (
-    get_job_requirements,
-    get_master_jobs,
     add_admin_job,
-    edit_admin_job,
     delete_admin_job,
     delete_job_requirement,
-    import_jobs_csv
+    edit_admin_job,
+    get_job_requirements,
+    get_master_jobs,
+    import_jobs_csv,
 )
-
-from backend.queries.admin.status_queries import(
+from backend.queries.admin.status_queries import (
     get_master_statuses,
 )
+from backend.utils.decorators import admin_required
 
 admin_job_bp=Blueprint(
     "admin_job",
@@ -165,7 +166,7 @@ def api_admin_import_jobs():
             "message": "CSVの形式が正しくありません",
         }), 400
 
-    except Exception as error:
+    except psycopg.Error as error:
         print(error)
 
         return jsonify({
