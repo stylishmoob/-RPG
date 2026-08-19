@@ -140,7 +140,9 @@ test.describe("user flow", () => {
     await expect(page.getByRole("button", { name: "STOP" })).toBeVisible();
 
     const stopwatchTimer = page.getByTestId("stopwatch-timer");
-    await expect(stopwatchTimer).not.toHaveText("00:00:00", { timeout: 3_000 });
+    await expect(stopwatchTimer, "ストップウォッチが1秒以上進むこと").not.toHaveText("00:00:00", {
+      timeout: 3_000,
+    });
 
     const saveResponsePromise = page.waitForResponse(
       response =>
@@ -158,6 +160,7 @@ test.describe("user flow", () => {
 
     await expect(page.getByRole("status")).toContainText("保存しました");
     await expect(page.locator("#today-log-list")).toContainText(categoryName);
+    await expect(stopwatchTimer, "保存後にストップウォッチがリセットされること").toHaveText("00:00:00");
     await expect(page.getByRole("button", { name: "START" })).toBeVisible();
   });
 });
