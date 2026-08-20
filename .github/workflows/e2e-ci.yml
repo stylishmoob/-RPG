@@ -40,6 +40,15 @@ jobs:
           touch test-permission-file
           ls -l test-permission-file
           rm test-permission-file
+      
+      - name: Check node_modules permissions
+        working-directory: frontend
+        run: |
+          echo "=== node_modules ==="
+          ls -ld node_modules || true
+
+          echo "=== @babel ==="
+          ls -ld node_modules/@babel || true
 
       - name: Install frontend dependencies
         working-directory: frontend
