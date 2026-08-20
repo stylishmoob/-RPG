@@ -5,18 +5,12 @@ import type { HomeDataType,savedataType } from "../types/api";
 
 import styles from "../styles/home.module.css";
 
-function useTime() {
-        const[time , setTime] = useState(() => new Date());
+function formatTime(totalSeconds:number){
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSeconds % 60).padStart(2, "0");
 
-        useEffect(() => {
-            const id = setInterval (() => {
-                setTime(new Date());
-            }, 1000);
-
-            return () => clearInterval(id);
-        }, []);
-
-        return time;
+        return `${h}:${m}:${s}`;
     }
 
 function Home() {
@@ -41,16 +35,14 @@ function Home() {
                 ? selectedCategoryId
                 : user_categories[0].id;
 
-    const [StartTime,setStartTime] = useState<string | null>(null);   
-    const [DurationSeconds,setDurationSeconds] = useState(0);
-    const [IsRunning,setIsRunning] = useState(false);
-    const [SaveMessage,setSaveMessage] = useState("");
+    const [startTime,setStartTime] = useState<string | null>(null);
+    const [durationSeconds,setDurationSeconds] = useState(0);
+    const [isRunning,setIsRunning] = useState(false);
+    const [saveMessage,setSaveMessage] = useState<string>("");
 
     const timerIdRef = useRef<number | null>(null);
     const startTimerRef = useRef<number>(0);
     const elapsedSecondsRef = useRef<number>(0);
-
-    const time = useTime();
    
     const [isLogoutModalOpen,setIsLogoutModalOpen] = useState(false);
 
@@ -108,20 +100,16 @@ function Home() {
         }
     }
 
-    function formatTime(totalSeconds:number){
-        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
-        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-        const s = String(totalSeconds % 60).padStart(2, "0");
-
-        return `${h}:${m}:${s}`;
-    }
-
     async function runButton() { 
         setSaveMessage("");
         setIsRunning(true);
 
+        const time = new Date();
+        const startTimeIso = time.toISOString();
+
+        setStartTime(startTimeIso);
+
         startTimerRef.current=time.getTime(); 
-        setStartTime(time.toISOString());
 
         timerIdRef.current = window.setInterval(() => {
             const elapsed = Math.floor((Date.now() - startTimerRef.current) / 1000);
@@ -130,7 +118,7 @@ function Home() {
             setDurationSeconds(elapsed);
         },1000);
     }
-        
+
     async function stopButton(){
         setIsRunning(false);
 
@@ -147,7 +135,7 @@ function Home() {
         try{
             const result = await saveByFetch({
             category_id: effectiveCategoryId,
-            start_time: StartTime,
+            start_time: startTime,
             end_time: endTime,
             duration_seconds: durationseconds,});
 
@@ -161,6 +149,7 @@ function Home() {
             }
         
         elapsedSecondsRef.current = 0;
+        setStartTime(null);
         setDurationSeconds(0);
     }
     
@@ -178,6 +167,7 @@ function Home() {
             const result: HomeDataType = await response.json();
             return result;
     }
+
   return (
     <div className={`${styles.home}`}>
         <div className={`${styles.main}`}>     
@@ -273,13 +263,13 @@ function Home() {
                     <div id="stopwatch" className={`${styles.card} ${styles.stopwatchCard}`}>
                         <div className={`${styles.cardInner}`}>
                             <div className={`${styles.cardContent}`}>
-                                <h4 data-testid="stopwatch-timer">{formatTime(DurationSeconds)}</h4>
+                                <h4 data-testid="stopwatch-timer">{formatTime(durationSeconds)}</h4>
                                 <button 
                                 type="button" 
                                 className={`${styles.btn}`} 
-                                onClick={IsRunning ? stopButton : runButton} 
+                                onClick={isRunning ? stopButton : runButton}
                                 disabled={effectiveCategoryId === ""}>
-                                <span>{IsRunning ? "STOP" : "START"}</span>
+                                <span>{isRunning ? "STOP" : "START"}</span>
                                 </button>     
                                 <select 
                                 aria-label="カテゴリー"
@@ -372,7 +362,7 @@ function Home() {
                     aria-live="polite"
                     className={`${styles.notification}`}
                 >
-                    {SaveMessage}
+                    {saveMessage}
                 </div>
             </div>
         </div>
