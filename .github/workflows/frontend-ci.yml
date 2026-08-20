@@ -28,21 +28,6 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - run: |
-          echo "=== who am i ==="
-          id
-
-          echo "=== current directory ==="
-          pwd
-
-          echo "=== permissions ==="
-          ls -ld .
-
-          echo "=== can create file? ==="
-          touch test-permission-file
-          ls -l test-permission-file
-          rm test-permission-file
-
       - run: npm ci
 
       - run: npm run lint
